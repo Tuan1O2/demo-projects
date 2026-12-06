@@ -1,10 +1,10 @@
-@import "../GlobalStyles/GlobalStyles.scss";
+@use "../GlobalStyles/GlobalStyles" as global;
 main {
     .sectionTitle {
         font-family: "Mochiy Pop One", sans-serif;
     }
     .fstSection {
-        background: linear-gradient(to bottom, $bg_color, #000);
+        background: linear-gradient(to bottom, global.$bg_color, #000);
         // background-color: rgba(0, 0, 0, 0.5);
         // opacity: 0.5;
         .hiTxt {

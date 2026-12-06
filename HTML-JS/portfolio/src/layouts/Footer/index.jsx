@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import PropTypes from "prop-types";
 import IMAGES from "@constants/imgUrl";
 
-import { CircularProgress } from "@mui/material";
 import CopyrightIcon from '@mui/icons-material/Copyright';
 
 import { FooterStyle } from "@components/styles";
@@ -42,8 +41,8 @@ export default function Footer({ visits }) {
         </div>
         <p className="text-base">|</p>
 
-        <p className="text-base">Visits:{' '}
-          {visits ? visits : (<CircularProgress size={15} sx={{ color: '#fff' }} />)}
+        <p className="text-base" aria-live="polite">Visits:{' '}
+          {visits ?? "—"}
         </p>
       </div>
       {/* <div className="flex items-center gap-1 text-[cyan] hover:cursor-default">

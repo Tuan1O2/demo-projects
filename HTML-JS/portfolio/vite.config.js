@@ -9,6 +9,13 @@ import { resolve } from "path";
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [react()],
+  css: {
+    preprocessorOptions: {
+      scss: {
+        api: "modern",
+      },
+    },
+  },
   esbuild: {
     loader: "jsx",
     include: /src\/.*\.jsx?$/,

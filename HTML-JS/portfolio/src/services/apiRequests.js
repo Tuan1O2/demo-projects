@@ -1,22 +1,29 @@
 import axios from "axios";
 import { API_URL } from "@constants/url";
-// import api from "./instance";
 
-export const getPageVisit = async () => {
-  try {
-    return (await axios.get(`${API_URL}/api/pageVisit/getPageVisit`, { timeout: 1000 })).data;
-    // return (await api.get("/pageVisit/getPageVisit")).data;
-  } catch (error) {
-    console.error("Error fetching page-visit", error);
+const visitUrl = `${API_URL}/api/pageVisit`;
+// Render may have to start the server before it can respond to the first visit.
+const visitRequestOptions = { timeout: 75_000 };
+
+function validateVisitCount(count) {
+  if (!Number.isSafeInteger(count) || count < 0) {
+    throw new Error("Invalid page visit count");
   }
-};
+  return count;
+}
 
-export const addPageVisit = async (pageVisitObj) => {
+export const recordPageVisit = async () => {
   try {
-    await axios.post(`${API_URL}/api/pageVisit/addPageVisit`, pageVisitObj, { timeout: 1000 });
-    // await api.post("/pageVisit/addPageVisit", pageVisitObj);
+    const { data } = await axios.post(`${visitUrl}/increment`, undefined, visitRequestOptions);
+    return validateVisitCount(data);
   } catch (error) {
-    console.error("Error adding page-visit", error);
+    // Only fall back when the deployed server does not have the new endpoint.
+    if (!axios.isAxiosError(error) || error.response?.status !== 404) throw error;
+
+    const { data: count } = await axios.get(`${visitUrl}/getPageVisit`, visitRequestOptions);
+    const pageVisit = validateVisitCount(count) + 1;
+    const { data } = await axios.post(`${visitUrl}/addPageVisit`, { pageVisit }, visitRequestOptions);
+    return validateVisitCount(data?.data?.pageVisit);
   }
 };
 

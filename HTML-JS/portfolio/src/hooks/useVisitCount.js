@@ -1,27 +1,43 @@
-import { useEffect, useState } from "react";
-import { getPageVisit } from "@services/apiRequests";
-import { addPageVisit } from "@services/apiRequests";
+import { useEffect, useRef, useState } from "react";
+import { recordPageVisit } from "@services/apiRequests";
+
+const CACHE_KEY = "portfolio.visitCount";
+
+function readCachedVisitCount() {
+  try {
+    const stored = window.localStorage.getItem(CACHE_KEY);
+    const count = stored ? Number(stored) : null;
+    return Number.isSafeInteger(count) && count >= 0 ? count : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function useVisitCount() {
-  const [count, setCount] = useState(0);
+  const [count, setCount] = useState(readCachedVisitCount);
+  const request = useRef(null);
 
   useEffect(() => {
-    const fetchAndUpdateVisit = async () => {
+    // React Strict Mode reruns setup in development. A mounted page counts once.
+    request.current ??= recordPageVisit().then((updatedCount) => {
       try {
-        const visit = await getPageVisit();
-
-        if (!visit || visit === 0) return;
-
-        const updatedVisit = visit + 1;
-        await addPageVisit({ pageVisit: updatedVisit });
-
-        setCount(updatedVisit);
-      } catch (error) {
-        console.error("Failed to fetch or update page-visit", error);
+        window.localStorage.setItem(CACHE_KEY, String(updatedCount));
+      } catch {
+        // The count is still usable when local storage is unavailable.
       }
-    };
+      return updatedCount;
+    }).catch((error) => {
+      console.error("Failed to record page visit", error);
+      return null;
+    });
 
-    fetchAndUpdateVisit();
+    let active = true;
+    request.current.then((updatedCount) => {
+      if (active && updatedCount !== null) setCount(updatedCount);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   return count;
