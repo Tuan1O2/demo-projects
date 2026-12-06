@@ -15,6 +15,7 @@ function readCachedVisitCount() {
 
 export default function useVisitCount() {
   const [count, setCount] = useState(readCachedVisitCount);
+  const [isLoading, setIsLoading] = useState(true);
   const request = useRef(null);
 
   useEffect(() => {
@@ -33,12 +34,15 @@ export default function useVisitCount() {
 
     let active = true;
     request.current.then((updatedCount) => {
-      if (active && updatedCount !== null) setCount(updatedCount);
+      if (!active) return;
+
+      if (updatedCount !== null) setCount(updatedCount);
+      setIsLoading(false);
     });
     return () => {
       active = false;
     };
   }, []);
 
-  return count;
+  return { count, isLoading };
 }

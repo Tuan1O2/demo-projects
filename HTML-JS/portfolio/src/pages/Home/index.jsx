@@ -32,7 +32,7 @@ export default function Home() {
   } = usePageScroll();
 
   // visits count
-  const visits = useVisitCount()
+  const { count: visits, isLoading: isLoadingVisits } = useVisitCount();
 
   return (
     <div>
@@ -81,7 +81,7 @@ export default function Home() {
         <Header />
         <LightRope />
         <Main />
-        <Footer visits={visits} />
+        <Footer visits={visits} isLoadingVisits={isLoadingVisits} />
       </div>
     </div>
   )

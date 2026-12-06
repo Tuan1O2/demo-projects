@@ -3,12 +3,13 @@ import PropTypes from "prop-types";
 import IMAGES from "@constants/imgUrl";
 
 import CopyrightIcon from '@mui/icons-material/Copyright';
+import CircularProgress from "@mui/material/CircularProgress";
 
 import { FooterStyle } from "@components/styles";
 import classNames from "classnames/bind";
 const cx = classNames.bind(FooterStyle);
 
-export default function Footer({ visits }) {
+export default function Footer({ visits, isLoadingVisits }) {
   // handle responsive algaes
   const [algaeCount, setAlgaeCount] = useState(9);
 
@@ -41,8 +42,16 @@ export default function Footer({ visits }) {
         </div>
         <p className="text-base">|</p>
 
-        <p className="text-base" aria-live="polite">Visits:{' '}
-          {visits ?? "—"}
+        <p className="text-base" aria-live="polite" aria-busy={isLoadingVisits}>Visits:{' '}
+          {visits ?? (isLoadingVisits ? null : "—")}
+          {isLoadingVisits && (
+            <CircularProgress
+              size={15}
+              color="inherit"
+              className="ml-1 align-middle"
+              aria-label="Loading visits"
+            />
+          )}
         </p>
       </div>
       {/* <div className="flex items-center gap-1 text-[cyan] hover:cursor-default">
@@ -66,4 +75,5 @@ export default function Footer({ visits }) {
 
 Footer.propTypes = {
   visits: PropTypes.number,
+  isLoadingVisits: PropTypes.bool,
 };
