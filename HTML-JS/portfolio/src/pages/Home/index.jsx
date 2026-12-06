@@ -28,6 +28,7 @@ export default function Home() {
     eagle1Ref,
     eagle2Ref,
     fighterFalconRef,
+    santaRef,
   } = usePageScroll();
 
   // visits count
@@ -43,9 +44,13 @@ export default function Home() {
 
         <Fireworks className='h-screen' />
 
-        <img src={IMAGES.eagle1} alt="eagle1" ref={eagle1Ref} className={cx(["eagle1", ""])} />
+        {/* 30/4 - 1/5 */}
+        {/* <img src={IMAGES.eagle1} alt="eagle1" ref={eagle1Ref} className={cx(["eagle1", ""])} />
         <img src={IMAGES.eagle2} alt="eagle2" ref={eagle2Ref} className={cx(["eagle2", ""])} />
-        <img src={IMAGES.fighterFalcon} alt="fighterFalcon" ref={fighterFalconRef} className={cx(["fighterFalcon", ""])} />
+        <img src={IMAGES.fighterFalcon} alt="fighterFalcon" ref={fighterFalconRef} className={cx(["fighterFalcon", ""])} /> */}
+
+        {/* noel */}
+        <img src={IMAGES.santa} alt="santa" ref={santaRef} className={cx(['santa'])} />
 
         <img src={IMAGES.flying_bird1} alt="bird1" ref={bird1Ref} className={cx(["bird1", ""])} />
         <img src={IMAGES.flying_bird2} alt="bird2" ref={bird2Ref} className={cx(["bird2", ""])} />
@@ -61,9 +66,11 @@ export default function Home() {
 
         {/* decorate all holidays: halloween, christmas-noel, new year-lunar new year,... */}
         {/* <img src={IMAGES.bats} alt="bats" ref={bird1Ref} className={cx(["bird1", ""])} /> */}
+
         <TypeAnimation
-          className={cx(["lblHolidays", "absolute z-[1] top-[50%] left-[50%] text-5xl text-center"])}
-          sequence={['50th anni of southern liberation 30/4', 0]}
+          className={cx(["lblHolidays", "absolute z-[1] top-[50%] left-[50%] text-5xl text-center whitespace-pre-line"])}
+          // sequence={['50th anni of southern liberation 30/4', 0]}
+          sequence={['Merry Christmas\nHPNY 2027', 0]}
           speed={20}
           repeat={0}
           cursor={false}

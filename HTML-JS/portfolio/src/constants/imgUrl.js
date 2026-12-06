@@ -6,7 +6,8 @@ const IMAGES = {
   flying_bird1: `${cloudinaryUrl}/v1744087942/portfolio-dqt/flying-bird-1.gif`,
   flying_bird2: `${cloudinaryUrl}/v1744087943/portfolio-dqt/flying-bird-2.gif`,
   night_sea: `${cloudinaryUrl}/v1744087944/portfolio-dqt/night-sea.png`,
-  avatar: `${cloudinaryUrl}/v1744087941/portfolio-dqt/DinhQuangTuan.png`,
+  // avatar: `${cloudinaryUrl}/v1744087941/portfolio-dqt/DinhQuangTuan.png`,
+  avatar: `${cloudinaryUrl}/v1796541395/dqt_green_lantern_gwlaq5.png`,
   dev: `${cloudinaryUrl}/v1744087940/portfolio-dqt/dev.png`,
   vnFlag: `${cloudinaryUrl}/v1744087946/portfolio-dqt/vn-flag.gif`,
   seabed: `${cloudinaryUrl}/v1744087945/portfolio-dqt/seabed.png`,
@@ -19,7 +20,7 @@ const IMAGES = {
   ////
 
   // christmas noel
-  // santa: `${cloudinaryUrl}/v1744087945/portfolio-dqt/Christmas-Noel/santa-reindeer.gif`,
+  santa: `${cloudinaryUrl}/v1744087945/portfolio-dqt/Christmas-Noel/santa-reindeer.gif`,
   ////
 
   // 30/4 - 1/5
