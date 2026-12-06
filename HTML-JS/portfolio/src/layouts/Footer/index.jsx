@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import PropTypes from "prop-types";
 import IMAGES from "@constants/imgUrl";
 
 import { CircularProgress } from "@mui/material";
@@ -32,26 +33,6 @@ export default function Footer({ visits }) {
     };
   }, []);
 
-  const algaes = useMemo(() => Array(algaeCount).fill(IMAGES.algae), [algaeCount]);
-  const Algaes = () => {
-    const renderedImages = useMemo(() => {
-      return algaes.map((src, index) => (
-        <img
-          key={index}
-          src={src}
-          alt={`image-${index}`}
-          className="h-40 mb-[-1.4rem]"
-        />
-      ));
-    }, [algaes]);
-
-    return (
-      <div className={cx([`grid-cols-${algaeCount}`, "grid"])}>
-        {renderedImages}
-      </div>
-    );
-  };
-
   return (
     <footer className="flex flex-col items-center text-white bg-black">
       <div className="flex items-center gap-3 text-[cyan] hover:cursor-default">
@@ -69,8 +50,21 @@ export default function Footer({ visits }) {
         <CopyrightIcon />
         <p className="text-base">Dinh Quang Tuan</p>
       </div> */}
-      <Algaes />
+      <div className={cx([`grid-cols-${algaeCount}`, "grid"])}>
+        {Array.from({ length: algaeCount }, (_, index) => (
+          <img
+            key={index}
+            src={IMAGES.algae}
+            alt={`image-${index}`}
+            className="h-40 mb-[-1.4rem]"
+          />
+        ))}
+      </div>
       {/* <img src={IMAGES.seabed} className="w-full mt-[-30%]" alt="seabed-img" /> */}
     </footer>
   )
 }
+
+Footer.propTypes = {
+  visits: PropTypes.number,
+};

@@ -1,26 +1,30 @@
-import React, { useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 
 import { Button } from "@mui/material";
 
 import IMAGES from "@constants/imgUrl";
 
-import ChatBot from "./ChatBot";
-
 import { ChatBotWidgetStyle } from "@components/styles";
 
 import classNames from "classnames/bind";
 const cx = classNames.bind(ChatBotWidgetStyle);
+const ChatBot = lazy(() => import("./ChatBot"));
 
 export default function ChatBotButton() {
   const [isDisplay, setIsDisplay] = useState(false)
   const [borderColor, setBorderColor] = useState('none')
+  const [hasOpened, setHasOpened] = useState(false);
 
   const handleDisplayChatBot = () => {
     const newDisplay = !isDisplay;
     setIsDisplay(newDisplay);
 
-    if (newDisplay) setBorderColor('cyan') // true
-    else setBorderColor('none')
+    if (newDisplay) {
+      setHasOpened(true);
+      setBorderColor('cyan');
+    } else {
+      setBorderColor('none');
+    }
 
   }
   // useEffect(() => {
@@ -55,7 +59,11 @@ export default function ChatBotButton() {
       </Button>
       {/* </div> */}
       <div className={cx(["chatBotWrapper", `w-[38%] order-1 ${isDisplay ? "flex" : "hidden"}`])}>
-        <ChatBot />
+        {hasOpened && (
+          <Suspense fallback={<p role="status" className="ml-auto bg-white p-3">Loading chat…</p>}>
+            <ChatBot />
+          </Suspense>
+        )}
       </div>
     </div>
   )

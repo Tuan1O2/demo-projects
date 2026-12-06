@@ -88,7 +88,7 @@ const usePageScroll = () => {
 };
 
 // click menu auto scroll
-const useScrollClick = (item) => {
+const scrollToSection = (item) => {
   switch (item) {
     case "Home":
       window.scrollTo(0, 0);
@@ -106,4 +106,4 @@ const useScrollClick = (item) => {
   }
 };
 
-export { usePageScroll, useScrollClick };
+export { usePageScroll, scrollToSection };

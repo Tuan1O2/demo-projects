@@ -1,4 +1,3 @@
-import React from "react";
 import { RouterProvider } from "react-router-dom";
 import { publicRoutes } from "@routes";
 
@@ -12,7 +11,10 @@ import ArrowUp from '@data/ArrowUp'
 function App() {
   return (
     <div>
-      <RouterProvider router={publicRoutes} />
+      <RouterProvider
+        router={publicRoutes}
+        fallbackElement={<p role="status" className="p-4 text-center">Loading CV…</p>}
+      />
       <Toaster position="bottom-right" toastOptions={{ duration: 5000 }} />
       <ScrollToTop
         smooth

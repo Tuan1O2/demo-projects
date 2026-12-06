@@ -1,7 +1,5 @@
-import React from "react";
-
 import IMAGES from "@constants/imgUrl";
-import { useScrollClick } from "@hooks/useScroll";
+import { scrollToSection } from "@hooks/useScroll";
 
 import { HeaderStyle } from "@components/styles";
 import classNames from "classnames/bind";
@@ -22,7 +20,7 @@ export default function Header() {
             key={index}
             id="basic-button"
             className={cx(["menuItem", "text-[cyan] text-lg outline-0"])}
-            onClick={() => useScrollClick(item)}
+            onClick={() => scrollToSection(item)}
           >
             {item}
           </button>

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import PropTypes from "prop-types";
 
 import Button from '@mui/material/Button';
 import ArrowRightIcon from '@mui/icons-material/ArrowRight';
@@ -31,4 +32,9 @@ export default function CollapsibleSection({ title, content }) {
       </Collapse>
     </div>
   );
+}
+
+CollapsibleSection.propTypes = {
+  title: PropTypes.node,
+  content: PropTypes.node,
 };

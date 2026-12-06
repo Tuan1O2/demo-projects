@@ -1,6 +1,7 @@
-import React from "react";
 import { TextFieldElement } from "react-hook-form-mui";
+import PropTypes from "prop-types";
 
+/** @param {Pick<import("react-hook-form-mui").TextFieldElementProps, "name" | "label" | "type" | "sx" | "onChange" | "control">} props */
 export default function TextField({ name, label, type, sx, onChange, control }) {
   return (
     <TextFieldElement
@@ -17,3 +18,12 @@ export default function TextField({ name, label, type, sx, onChange, control }) 
     />
   )
 }
+
+TextField.propTypes = {
+  name: PropTypes.string.isRequired,
+  label: PropTypes.node,
+  type: PropTypes.string,
+  sx: PropTypes.oneOfType([PropTypes.object, PropTypes.func, PropTypes.array]),
+  onChange: PropTypes.func,
+  control: PropTypes.object,
+};

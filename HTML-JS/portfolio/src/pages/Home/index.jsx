@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from "react";
-
 import { Header, Main, Footer } from "@layouts"
 
 import { LightRope, Fireworks } from "@components/ui";
@@ -27,7 +25,6 @@ export default function Home() {
     bird1Ref,
     bird2Ref,
     bird3Ref,
-    santaRef,
     eagle1Ref,
     eagle2Ref,
     fighterFalconRef,
@@ -53,7 +50,6 @@ export default function Home() {
         <img src={IMAGES.flying_bird1} alt="bird1" ref={bird1Ref} className={cx(["bird1", ""])} />
         <img src={IMAGES.flying_bird2} alt="bird2" ref={bird2Ref} className={cx(["bird2", ""])} />
         <img src={IMAGES.flying_bird2} alt="bird3" ref={bird3Ref} className={cx(["bird3", ""])} />
-        {/* <img src={IMAGES.santa} alt="santaRef" ref={santaRef} className={cx(["santa", ""])} /> */}
         <img src={IMAGES.night_sea} alt="night-sea" className={cx(["sea", ""])} />
         {/* <TypeAnimation
           className={cx(["lblWelcome", "absolute z-[1] top-[50%] left-[50%] text-6xl"])}

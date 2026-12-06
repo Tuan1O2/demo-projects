@@ -274,4 +274,4 @@
 
         return fireworksField;
     };
-}(jQuery));
+}(window.jQuery));

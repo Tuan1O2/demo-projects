@@ -1,17 +1,15 @@
-import React, { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import IMAGES from "@constants/imgUrl";
-import { SERVICE_ID, TEMPLATE_ID, PUBLIC_KEY } from "@constants/envUrl";
 
-import { FishTank, Card, Button, TextField } from "@components/ui";
+import { FishTank, Card, Button } from "@components/ui";
 import { MainStyle } from "@components/styles";
 
 import prjsData from '@data/projects.json'
 import drawData from '@data/draw.json'
 
 import tabData from '@utils/tabData'
-import schema from '@utils/schema'
 
 import useDownloadCV from "@hooks/useDownloadCV";
 
@@ -26,19 +24,39 @@ import EmailIcon from '@mui/icons-material/Email';
 import PhoneIcon from '@mui/icons-material/Phone';
 import GitHubIcon from '@mui/icons-material/GitHub';
 import LinkedInIcon from '@mui/icons-material/LinkedIn';
-import SendIcon from '@mui/icons-material/Send';
-
-import { TextareaAutosizeElement, TextFieldElement, useForm } from "react-hook-form-mui";
-import { CircularProgress, Stack } from "@mui/material";
-
-import { yupResolver } from "@hookform/resolvers/yup";
-
-import emailjs from '@emailjs/browser'
-
-import toast from "react-hot-toast";
-
 import classNames from "classnames/bind";
+
 const cx = classNames.bind(MainStyle);
+const ContactForm = lazy(() => import("./ContactForm"));
+
+function ContactFormSlot() {
+  const slot = useRef(null);
+  const [shouldLoad, setShouldLoad] = useState(() => typeof window.IntersectionObserver !== "function");
+
+  useEffect(() => {
+    if (shouldLoad || !slot.current) return;
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setShouldLoad(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: "300px" });
+
+    observer.observe(slot.current);
+    return () => observer.disconnect();
+  }, [shouldLoad]);
+
+  return (
+    <div ref={slot} className={cx(["fourthRight", "mx-auto min-h-72 w-[90%]"])}>
+      {shouldLoad && (
+        <Suspense fallback={<p role="status">Loading contact form…</p>}>
+          <ContactForm />
+        </Suspense>
+      )}
+    </div>
+  );
+}
 
 export default function Content() {
   // handle select tab
@@ -52,54 +70,6 @@ export default function Content() {
     setActiveTab(newValue);
   };
 
-  const txtInputSx = {
-    backgroundColor: '#262626',
-    '.MuiInputLabel-root': { color: 'cyan' },
-    '.MuiInputBase-input': { color: '#fff' },
-    '.MuiInputLabel-root.Mui-focused': { color: 'cyan' },
-    '.MuiFilledInput-underline:after': { borderBottom: '0' }
-  }
-
-  // handle clear all txt inputs
-  // const [mailInput, setMailInput] = useState('')
-  // const [subjectInput, setSubjectInput] = useState('')
-  // const [msgInput, setMsgInput] = useState('')
-  // const handleClearAllInputs = () => {
-  //   setMailInput('')
-  //   setSubjectInput('')
-  //   setMsgInput('')
-  // }
-
-  // handle send mail
-  const { control, handleSubmit } = useForm({
-    resolver: yupResolver(schema),
-  });
-  const formRef = useRef(null)
-  const [isLoading, setIsLoading] = useState(false)
-  const handleSendMail = (data) => {
-    if (!formRef.current) return;
-
-    if (data.emailFrom.includes('quangtuan496@gmail.com')) // check own mail
-      toast.error("Please enter another email")
-    else {
-      setIsLoading(true)
-      emailjs.sendForm(SERVICE_ID, TEMPLATE_ID, formRef.current, PUBLIC_KEY)
-        .then((res) => {
-          setIsLoading(false);
-          toast.success("Thank you for contacting me and I shall respond soon🫰");
-        }, (err) => {
-          setIsLoading(false);
-          toast.error("Mail is not been sent, please try again")
-        })
-    }
-  };
-
-  // useEffect(() => { // ok
-  //   window.addEventListener('scroll', () => {
-  //     console.log('scrollY: ', window.scrollY);
-  //   });
-  // }, [])
-
   return (
     <FishTank>
       {/* 1st section_introduce */}
@@ -107,12 +77,12 @@ export default function Content() {
         {/* left 1st */}
         <div className={cx(["fstLeft", "w-full flex flex-col justify-center items-center gap-5"])}>
           <div className={cx(["hiTxt", "text-[4rem] text-center"])}>
-            Hi, I'm
+            Hi, I&apos;m
             <span className="text-[cyan] text-[4rem]"> Dinh Quang Tuan </span>
             from Vietnam
           </div>
           <div className="text-3xl">
-            I'm a{" "}
+            I&apos;m a{" "}
             <TypeAnimation
               className={cx(["typeTxt", "italic text-[cyan] text-3xl"])}
               sequence={[
@@ -147,12 +117,12 @@ export default function Content() {
             <div className={cx(["sectionTitle", "col-span-4 text-[cyan] text-[2.5rem]"])}>About me</div>
             <div className="col-span-4 flex flex-col gap-2">
               <div className="flex gap-2">
-                <p>I'm current working on{" "}
+                <p>I&apos;m current working on{" "}
                   <a className="text-[cyan] hover:text-cyan-500" href="https://github.com/MaiNhatHoangY2001/converse-bot">Learning-English-Gemini-app</a>
                 </p>
               </div>
               <p className="text-justify">
-                My major is Software Engineering. I'm look forward to finding a fresher/intern full-time job.<br />
+                My major is Software Engineering. I&apos;m look forward to finding a fresher/intern full-time job.<br />
                 As a graduated student from Industrial University of HCMC, without much experience,
                 all I have are passion, responsibility and sincerity.
               </p>
@@ -221,65 +191,7 @@ export default function Content() {
               </Link>
             </div>
           </div>
-          {/* right 4th_send email form */}
-          <form
-            ref={formRef}
-            className={cx(["fourthRight", 'mx-auto w-[90%]'])}
-            onSubmit={handleSubmit(handleSendMail)}
-            noValidate
-          >
-            <Stack spacing={2}>
-              <div className="flex flex-col gap-4">
-                {/* email */}
-                <TextField
-                  name="emailFrom"
-                  label="Email"
-                  type="email"
-                  sx={txtInputSx}
-                  // value={mailInput}
-                  // onChange={(e) => setMailInput(e.target.value)}
-                  control={control}
-                />
-                {/* subject */}
-                <TextField
-                  name="subject"
-                  label="Subject"
-                  type=""
-                  sx={txtInputSx}
-                  // value={subjectInput}
-                  // onChange={(e) => setSubjectInput(e.target.value)}
-                  control={control}
-                />
-                {/* message */}
-                <TextareaAutosizeElement
-                  name="message"
-                  label="Message"
-                  resizeStyle="vertical"
-                  rows={3}
-                  variant="filled"
-                  size="small"
-                  className="rounded-lg"
-                  fullWidth
-                  sx={txtInputSx}
-                  // value={msgInput}
-                  // onChange={(e) => setMsgInput(e.target.value)}
-                  control={control}
-                />
-              </div>
-              {/* bottom */}
-              {isLoading ? (
-                <CircularProgress size={20} sx={{ color: 'cyan' }} />
-              ) : (
-                // <div className="flex gap-4">
-                //   <Button type="submit" endIcon={<SendIcon />}>
-                //     Send
-                //   </Button>
-                //   <Button type="button" onClick={handleClearAllInputs}>Clear all</Button>
-                // </div>
-                <Button type="submit" endIcon={<SendIcon />}>Send</Button>
-              )}
-            </Stack>
-          </form>
+          <ContactFormSlot />
         </div>
       </section>
 

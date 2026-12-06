@@ -1,7 +1,8 @@
 import jQuery from "jquery";
 import $ from "jquery";
 
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import PropTypes from "prop-types";
 
 // https://github.com/csudcy/jquery.fireworks + https://codepen.io/chientv16/pen/dyPXXJy
 /* example functionality */
@@ -159,151 +160,149 @@ $(document).ready(function () {
     }
   }
 
-  function Particle(pos) {
-    this.pos = {
-      x: pos ? pos.x : 0,
-      y: pos ? pos.y : 0
-    };
-    this.vel = {
-      x: 0,
-      y: 0
-    };
-    this.shrink = .97;
-    this.size = 1;
+  class Particle {
+    constructor(pos) {
+      this.pos = {
+        x: pos ? pos.x : 0,
+        y: pos ? pos.y : 0
+      };
+      this.vel = {
+        x: 0,
+        y: 0
+      };
+      this.shrink = .97;
+      this.size = 1;
 
-    this.resistance = 1;
-    this.gravity = 0;
+      this.resistance = 1;
+      this.gravity = 0;
 
-    this.flick = false;
+      this.flick = false;
 
-    this.alpha = 1;
-    this.fade = 0;
-    this.color = 0;
-  }
-
-  Particle.prototype.update = function () {
-    // apply resistance
-    this.vel.x *= this.resistance;
-    this.vel.y *= this.resistance;
-
-    // gravity down
-    this.vel.y += this.gravity;
-
-    // update position based on speed
-    this.pos.x += this.vel.x;
-    this.pos.y += this.vel.y;
-
-    // shrink
-    this.size *= this.shrink;
-
-    // fade out
-    this.alpha -= this.fade;
-  };
-
-  Particle.prototype.render = function (c) {
-    if (!this.exists()) {
-      return;
+      this.alpha = 1;
+      this.fade = 0;
+      this.color = 0;
     }
 
-    c.save();
+    update() {
+      // apply resistance
+      this.vel.x *= this.resistance;
+      this.vel.y *= this.resistance;
 
-    c.globalCompositeOperation = 'lighter';
+      // gravity down
+      this.vel.y += this.gravity;
 
-    var x = this.pos.x,
-      y = this.pos.y,
-      r = this.size / 2;
+      // update position based on speed
+      this.pos.x += this.vel.x;
+      this.pos.y += this.vel.y;
 
-    var gradient = c.createRadialGradient(x, y, 0.1, x, y, r);
-    gradient.addColorStop(0.1, "rgba(255,255,255," + this.alpha + ")");
-    gradient.addColorStop(0.8, "hsla(" + this.color + ", 100%, 50%, " + this.alpha + ")");
-    gradient.addColorStop(1, "hsla(" + this.color + ", 100%, 50%, 0.1)");
+      // shrink
+      this.size *= this.shrink;
 
-    c.fillStyle = gradient;
+      // fade out
+      this.alpha -= this.fade;
+    }
 
-    c.beginPath();
-    c.arc(this.pos.x, this.pos.y, this.flick ? Math.random() * this.size : this.size, 0, Math.PI * 2, true);
-    c.closePath();
-    c.fill();
+    render(c) {
+      if (!this.exists()) {
+        return;
+      }
 
-    c.restore();
-  };
+      c.save();
 
-  Particle.prototype.exists = function () {
-    return this.alpha >= 0.1 && this.size >= 1;
-  };
+      c.globalCompositeOperation = 'lighter';
 
-  function Rocket(data) {
-    Particle.apply(
-      this,
-      [{
+      var x = this.pos.x,
+        y = this.pos.y,
+        r = this.size / 2;
+
+      var gradient = c.createRadialGradient(x, y, 0.1, x, y, r);
+      gradient.addColorStop(0.1, "rgba(255,255,255," + this.alpha + ")");
+      gradient.addColorStop(0.8, "hsla(" + this.color + ", 100%, 50%, " + this.alpha + ")");
+      gradient.addColorStop(1, "hsla(" + this.color + ", 100%, 50%, 0.1)");
+
+      c.fillStyle = gradient;
+
+      c.beginPath();
+      c.arc(this.pos.x, this.pos.y, this.flick ? Math.random() * this.size : this.size, 0, Math.PI * 2, true);
+      c.closePath();
+      c.fill();
+
+      c.restore();
+    }
+
+    exists() {
+      return this.alpha >= 0.1 && this.size >= 1;
+    }
+  }
+
+  class Rocket extends Particle {
+    constructor(data) {
+      super({
         x: Math.random() * data.canvas.width * 2 / 3 + data.canvas.width / 6,
         y: data.canvas.height
-      }]
-    );
+      });
 
-    this.explosionColor = Math.floor(Math.random() * 360 / 10) * 10;
-    this.vel.y = Math.random() * -3 - 4;
-    this.vel.x = Math.random() * 6 - 3;
-    this.size = 2;
-    this.shrink = 0.999;
-    this.gravity = 0.01;
+      this.explosionColor = Math.floor(Math.random() * 360 / 10) * 10;
+      this.vel.y = Math.random() * -3 - 4;
+      this.vel.x = Math.random() * 6 - 3;
+      this.size = 2;
+      this.shrink = 0.999;
+      this.gravity = 0.01;
+    }
+
+    explode(data) {
+      var count = Math.random() * 10 + 80;
+
+      for (var i = 0; i < count; i++) {
+        var particle = new Particle(this.pos);
+        var angle = Math.random() * Math.PI * 2;
+
+        // emulate 3D effect by using cosine and put more particles in the middle
+        var speed = Math.cos(Math.random() * Math.PI / 2) * 15;
+
+        particle.vel.x = Math.cos(angle) * speed;
+        particle.vel.y = Math.sin(angle) * speed;
+
+        particle.size = 10;
+
+        particle.gravity = 0.2;
+        particle.resistance = 0.92;
+        particle.shrink = Math.random() * 0.05 + 0.93;
+
+        particle.flick = true;
+        particle.color = this.explosionColor;
+
+        data.particles.push(particle);
+      }
+    }
+
+    render(c) {
+      if (!this.exists()) {
+        return;
+      }
+
+      c.save();
+
+      c.globalCompositeOperation = 'lighter';
+
+      var x = this.pos.x,
+        y = this.pos.y,
+        r = this.size / 2;
+
+      var gradient = c.createRadialGradient(x, y, 0.1, x, y, r);
+      gradient.addColorStop(0.1, "rgba(255, 255, 255 ," + this.alpha + ")");
+      gradient.addColorStop(0.2, "rgba(255, 180, 0, " + this.alpha + ")");
+
+      c.fillStyle = gradient;
+
+      c.beginPath();
+      c.arc(this.pos.x, this.pos.y, this.flick ? Math.random() * this.size / 2 + this.size / 2 : this.size, 0, Math.PI * 2, true);
+      c.closePath();
+      c.fill();
+
+      c.restore();
+    }
   }
-
-  Rocket.prototype = new Particle();
-  Rocket.prototype.constructor = Rocket;
-
-  Rocket.prototype.explode = function (data) {
-    var count = Math.random() * 10 + 80;
-
-    for (var i = 0; i < count; i++) {
-      var particle = new Particle(this.pos);
-      var angle = Math.random() * Math.PI * 2;
-
-      // emulate 3D effect by using cosine and put more particles in the middle
-      var speed = Math.cos(Math.random() * Math.PI / 2) * 15;
-
-      particle.vel.x = Math.cos(angle) * speed;
-      particle.vel.y = Math.sin(angle) * speed;
-
-      particle.size = 10;
-
-      particle.gravity = 0.2;
-      particle.resistance = 0.92;
-      particle.shrink = Math.random() * 0.05 + 0.93;
-
-      particle.flick = true;
-      particle.color = this.explosionColor;
-
-      data.particles.push(particle);
-    }
-  };
-
-  Rocket.prototype.render = function (c) {
-    if (!this.exists()) {
-      return;
-    }
-
-    c.save();
-
-    c.globalCompositeOperation = 'lighter';
-
-    var x = this.pos.x,
-      y = this.pos.y,
-      r = this.size / 2;
-
-    var gradient = c.createRadialGradient(x, y, 0.1, x, y, r);
-    gradient.addColorStop(0.1, "rgba(255, 255, 255 ," + this.alpha + ")");
-    gradient.addColorStop(0.2, "rgba(255, 180, 0, " + this.alpha + ")");
-
-    c.fillStyle = gradient;
-
-    c.beginPath();
-    c.arc(this.pos.x, this.pos.y, this.flick ? Math.random() * this.size / 2 + this.size / 2 : this.size, 0, Math.PI * 2, true);
-    c.closePath();
-    c.fill();
-
-    c.restore();
-  };
 }(jQuery));
 
 
@@ -321,3 +320,7 @@ export default function Fireworks({ className }) {
 
   return <div id="example" className={`w-full ${className}`}></div>
 }
+
+Fireworks.propTypes = {
+  className: PropTypes.string,
+};

@@ -49,6 +49,15 @@ export default defineConfig({
       "@configs": resolve(__dirname, "./src/configs"),
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-runtime": ["react", "react-dom", "react-router-dom"],
+        },
+      },
+    },
+  },
   server: {
     // port: 5174,
     // proxy: {

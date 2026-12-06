@@ -1,4 +1,4 @@
-import React from 'react';
+import PropTypes from "prop-types";
 
 const Fish = ({ className }) => (
   <div className={className}>
@@ -11,5 +11,9 @@ const Fish = ({ className }) => (
     <div className="scale absolute w-[21px] h-[24px] rounded-[39%] bg-[orange] left-[53px] bottom-[-37px]"></div>
   </div>
 );
+
+Fish.propTypes = {
+  className: PropTypes.string,
+};
 
 export default Fish

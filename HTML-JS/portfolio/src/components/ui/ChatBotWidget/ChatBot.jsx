@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import { useState } from "react";
 
 import "react-chat-elements/dist/main.css"
 import { Button, Input, MessageList } from "react-chat-elements";
@@ -7,42 +7,63 @@ import { Button, Input, MessageList } from "react-chat-elements";
 
 import SendIcon from '@mui/icons-material/Send';
 
-import { Dot } from "@components/ui";
+import { Dot } from "../DotAnimation";
 import { ChatBotWidgetStyle } from "@components/styles";
 
-import useChatBot from "@hooks/useChatBot";
+import requestChatReply from "@hooks/useChatBot";
 
 import classNames from "classnames/bind";
 const cx = classNames.bind(ChatBotWidgetStyle);
+
+/**
+ * @param {number} id
+ * @param {"left" | "right"} position
+ * @param {string} text
+ * @returns {Extract<import("react-chat-elements").MessageType, { type: "text" }>}
+ */
+function createMessage(id, position, text) {
+  return {
+    id,
+    position,
+    text,
+    type: "text",
+    title: "",
+    titleColor: "",
+    // The library renders these only when supplied. This chat has no timestamps or delivery status.
+    date: undefined,
+    status: undefined,
+    focus: false,
+    forwarded: false,
+    replyButton: false,
+    removeButton: false,
+    notch: true,
+    retracted: false,
+  };
+}
 
 export default function ChatBot() {
   const [isReplying, setIsReplying] = useState(false)
 
   const [inputValue, setInputValue] = useState('');
-  const [messages, setMessages] = useState([
-    {
-      position: "left",
-      type: "text",
-      text: "Hi 👋 How can I assist you?",
-    }
+  const [messages, setMessages] = useState(() => [
+    createMessage(0, "left", "Hi 👋 How can I assist you?"),
   ]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setIsReplying(true)
-    const question = e.target[0].value
-
-    const userMessage = {
-      position: "right",
-      // title: 'You',
-      type: "text",
-      text: question,
-    };
-    setMessages([...messages, userMessage]);
+    setIsReplying(true);
+    const question = inputValue;
+    setMessages((current) => [...current, createMessage(current.length, "right", question)]);
     setInputValue('');
 
-    const aiMessage = await useChatBot(question, setIsReplying)
-    setMessages([...messages, userMessage, aiMessage]);
+    try {
+      const reply = await requestChatReply(question);
+      if (reply !== undefined) {
+        setMessages((current) => [...current, createMessage(current.length, "left", reply)]);
+      }
+    } finally {
+      setIsReplying(false);
+    }
   }
 
   return (
@@ -50,6 +71,7 @@ export default function ChatBot() {
       <div className={cx(["eveBotTitle", "flex items-center justify-center p-3 rounded-ss-xl rounded-se-xl bg-black text-xl text-cyan-300 font-semibold border border-solid border-cyan-300 border-b-0"])}>EveBot</div>
       <MessageList
         className={cx(['msgList', 'message-list pl-1 pr-1 h-72 rounded-xl overflow-y-auto'])}
+        referance={null}
         lockable={false}
         toBottomHeight={'100%'}
         dataSource={messages}
@@ -69,6 +91,7 @@ export default function ChatBot() {
           <div className="w-full">
             <Input
               inputStyle={{ height: '2.55rem' }}
+              maxHeight={200}
               placeholder="Type here..."
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}

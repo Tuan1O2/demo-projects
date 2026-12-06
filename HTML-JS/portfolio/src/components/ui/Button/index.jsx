@@ -1,6 +1,7 @@
-import React from "react";
 import { Button } from "@mui/material";
+import PropTypes from "prop-types";
 
+/** @param {Pick<import("@mui/material").ButtonProps, "startIcon" | "endIcon" | "type" | "onClick" | "children">} props */
 export default function GeneralButton({ startIcon, endIcon, type, onClick, children }) {
     return (
         <Button
@@ -23,3 +24,11 @@ export default function GeneralButton({ startIcon, endIcon, type, onClick, child
         </Button>
     )
 }
+
+GeneralButton.propTypes = {
+    startIcon: PropTypes.node,
+    endIcon: PropTypes.node,
+    type: PropTypes.oneOf(["button", "submit", "reset"]),
+    onClick: PropTypes.func,
+    children: PropTypes.node,
+};

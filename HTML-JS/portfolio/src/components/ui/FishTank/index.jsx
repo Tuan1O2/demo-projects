@@ -1,4 +1,5 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
+import PropTypes from "prop-types";
 
 import Fish from './Fish'
 
@@ -38,6 +39,10 @@ const FishTank = ({ children }) => {
     </StyledFishTank>
   )
 }
+
+FishTank.propTypes = {
+  children: PropTypes.node,
+};
 
 const StyledFishTank = styled.main`
   // bubbles
