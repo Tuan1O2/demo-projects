@@ -38,7 +38,7 @@ export default function Footer({ visits, isLoadingVisits }) {
       <div className="flex items-center gap-3 text-[cyan] hover:cursor-default">
         <div className="flex gap-1">
           <CopyrightIcon />
-          <p className="text-base">Dinh Quang Tuan | Since 2024</p>
+          <p className="text-base">Dinh Quang Tuan - since 2024</p>
         </div>
         <p className="text-base">|</p>
 

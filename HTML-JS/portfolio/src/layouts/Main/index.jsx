@@ -117,8 +117,9 @@ export default function Content() {
             <div className={cx(["sectionTitle", "col-span-4 text-[cyan] text-[2.5rem]"])}>About me</div>
             <div className="col-span-4 flex flex-col gap-2">
               <div className="flex gap-2">
-                <p>I&apos;m current working on{" "}
-                  <a className="text-[cyan] hover:text-cyan-500" href="https://github.com/MaiNhatHoangY2001/converse-bot">Learning-English-Gemini-app</a>
+                <p>I&apos;m current working.
+                  {/* {" "}on{" "}
+                  <a className="text-[cyan] hover:text-cyan-500" href="https://github.com/MaiNhatHoangY2001/converse-bot">Learning-English-Gemini-app</a> */}
                 </p>
               </div>
               <p className="text-justify">

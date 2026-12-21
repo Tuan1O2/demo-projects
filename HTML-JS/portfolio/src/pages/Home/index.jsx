@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { Header, Main, Footer } from "@layouts"
 
 import { LightRope, Fireworks } from "@components/ui";
@@ -17,7 +18,32 @@ import { TypeAnimation } from 'react-type-animation';
 
 const cx = classNames.bind(HomeStyle);
 
+function useTimeout(delay) {
+  const [elapsed, setElapsed] = useState(false);
+
+  useEffect(() => {
+    let timeoutId;
+    const start = () => {
+      timeoutId = window.setTimeout(() => setElapsed(true), delay);
+    };
+
+    if (document.readyState === "complete") {
+      start();
+    } else {
+      window.addEventListener("load", start, { once: true });
+    }
+
+    return () => {
+      window.removeEventListener("load", start);
+      window.clearTimeout(timeoutId);
+    };
+  }, [delay]);
+
+  return elapsed;
+}
+
 export default function Home() {
+  const showHolidayAnimation = useTimeout(1000); // delay 1s
   const {
     stars1Ref,
     stars2Ref,
@@ -56,25 +82,29 @@ export default function Home() {
         <img src={IMAGES.flying_bird2} alt="bird2" ref={bird2Ref} className={cx(["bird2", ""])} />
         <img src={IMAGES.flying_bird2} alt="bird3" ref={bird3Ref} className={cx(["bird3", ""])} />
         <img src={IMAGES.night_sea} alt="night-sea" className={cx(["sea", ""])} />
-        {/* <TypeAnimation
-          className={cx(["lblWelcome", "absolute z-[1] top-[50%] left-[50%] text-6xl"])}
-          sequence={['Welcome!', 0]}
-          speed={20}
-          repeat={0}
-          cursor={false}
-        /> */}
+        {/* {showHolidayAnimation && (
+          <TypeAnimation
+            className={cx(["lblWelcome", "absolute z-[1] top-[50%] left-[50%] text-6xl"])}
+            sequence={['Welcome!', 0]}
+            speed={20}
+            repeat={0}
+            cursor={false}
+          />
+        )} */}
 
         {/* decorate all holidays: halloween, christmas-noel, new year-lunar new year,... */}
         {/* <img src={IMAGES.bats} alt="bats" ref={bird1Ref} className={cx(["bird1", ""])} /> */}
 
-        <TypeAnimation
-          className={cx(["lblHolidays", "absolute z-[1] top-[50%] left-[50%] text-5xl text-center whitespace-pre-line"])}
-          // sequence={['50th anni of southern liberation 30/4', 0]}
-          sequence={['Merry Christmas\nHPNY 2027', 0]}
-          speed={20}
-          repeat={0}
-          cursor={false}
-        />
+        {showHolidayAnimation && (
+          <TypeAnimation
+            className={cx(["lblHolidays", "absolute z-[1] top-[50%] left-[50%] text-5xl text-center whitespace-pre-line"])}
+            // sequence={['50th anni of southern liberation 30/4', 0]}
+            sequence={['Merry Christmas\nHPNY 2027', 0]}
+            speed={20}
+            repeat={0}
+            cursor={false}
+          />
+        )}
         {/* ///////////////////////// */}
       </div>
       <div className={cx(["portfolio-container", "relative overflow-hidden max-w-full"])}>
